@@ -24,22 +24,36 @@ attach the logo, the skill guides Claude through the whole job:
 5. verifies alignment against Microsoft's official PSD templates or a photo of the device;
 6. delivers the files with upload instructions.
 
-The backgrounds respect the Teams UI layout:
+The main goal is **exact sizes and no overlap with the system UI**:
 
-- dark left side so the white clock, room info and tips stay readable;
-- soft glowing frames behind the QR/time block and the room calendar;
-- a ring hugging each touch-console button and a soft plate under each button label;
-- logo and room name aligned to the 5% safe margin, kept out of the reserved UI zones;
-- file size kept within Microsoft limits automatically (< 500 KB for Teams Rooms,
-  100 KB – 2 MB for panels), optional 4K (3840×2160) output.
+- every device gets an image in its own resolution and aspect ratio (a 16:9 image on a 16:10
+  console is centre-cropped and everything shifts);
+- each device profile knows the system elements (clock, room info, QR code, action buttons,
+  calendar, tips, help) and their reserved zones, the safety margins and the free area for
+  logo and text;
+- the script warns when the logo or text would overlap a system zone, cross the margins, or
+  when the background is too light for Teams' white text (contrast below 4.5:1);
+- `--guides` exports a transparent guide layer and a preview with the zones drawn on top;
+- file size is kept within Microsoft limits (< 500 KB for Teams Rooms, 100 KB – 2 MB for
+  panels), optional 4K (3840×2160) output;
+- the background can be generated from the brand colours or taken from a customer image,
+  cropped to the exact size and darkened on the left.
 
-| Console 16:10 | Console 16:9 |
+**Optional highlights** (off by default): glowing frames behind the QR/time block and the
+calendar, a ring hugging each console button, a soft plate under each button label.
+
+| System zones: front-of-room | System zones: console 16:10 |
 |---|---|
-| ![](examples/console-16x10.jpg) | ![](examples/console-16x9.jpg) |
-| **Door panel 16:10** | **Extended display** |
-| ![](examples/panel-16x10.jpg) | ![](examples/extended-display.jpg) |
+| ![](examples/guide-front-of-room.jpg) | ![](examples/guide-console-16x10.jpg) |
+| **System zones: door panel 16:10** | **System zones: console 16:9** |
+| ![](examples/guide-panel-16x10.jpg) | ![](examples/guide-console-16x9.jpg) |
+| **Console 16:10, plain** | **Console 16:10, with highlights** |
+| ![](examples/console-16x10.jpg) | ![](examples/console-16x10-highlights.jpg) |
+| **Door panel, plain** | **Door panel, with highlights** |
+| ![](examples/panel-16x10.jpg) | ![](examples/panel-16x10-highlights.jpg) |
 
-*Examples use the fictional "Contoso" brand.*
+*Red = system UI, yellow = safety margins, green = area for logo and text.
+Examples use the fictional "Contoso" brand.*
 
 ### Install the skill
 
@@ -95,7 +109,7 @@ for SVG logos, optionally `psd-tools` for template checks. Inter font if install
 DejaVu otherwise.
 
 ```bash
-python3 teams-rooms-backgrounds/scripts/build_backgrounds.py examples/contoso.json --outdir out
+python3 teams-rooms-backgrounds/scripts/build_backgrounds.py examples/contoso.json --outdir out --guides
 ```
 
 | Config key | Meaning |
@@ -106,7 +120,9 @@ python3 teams-rooms-backgrounds/scripts/build_backgrounds.py examples/contoso.js
 | `colors` | `dark`, `mid`, `primary`, `light`, `grey`, `glow` (hex) |
 | `devices` | list of profiles to generate |
 | `make_4k` | also export 3840×2160 for front-of-room displays |
-| `label_pills`, `console_label_lines` | label plates and how many lines each label uses (depends on language) |
+| `background_image`, `darken_left` | use a customer image (cropped to size) instead of the generated gradient; darken its left side 0–1 |
+| `highlights` | `{"frames": false, "buttons": false, "labels": false}`: optional highlights, all off by default |
+| `console_label_lines` | how many lines each console button label uses (language dependent, for `labels`) |
 
 Alignment checks:
 ```bash
@@ -145,9 +161,17 @@ allegando il logo, la skill guida Claude in tutto il lavoro:
 5. verifica l'allineamento sui template PSD ufficiali Microsoft o su una foto del dispositivo;
 6. consegna i file con le istruzioni di caricamento.
 
-Gli sfondi hanno il lato sinistro scuro per i testi bianchi, cornici luminose dietro QR/orario
-e calendario, un anello su ogni pulsante della console con un riquadro sotto l'etichetta, logo
-e nome sala allineati al margine del 5%, peso entro i limiti Microsoft e versione 4K opzionale.
+L'obiettivo principale sono **le misure giuste e nessuna sovrapposizione con gli elementi di
+sistema**. Ogni dispositivo riceve un'immagine nel suo formato e nella sua risoluzione. Ogni
+profilo conosce le zone occupate da orologio, info sala, QR, pulsanti, calendario,
+suggerimenti e aiuto, i margini di sicurezza e l'area libera per logo e testo. Lo script
+avvisa se logo o testo invadono una zona o se lo sfondo è troppo chiaro per i testi bianchi
+di Teams (contrasto sotto 4,5:1). Con `--guides` esporta una guida trasparente e un'anteprima
+con le zone disegnate sopra. Lo sfondo può essere generato dai colori del brand o preso da
+un'immagine del cliente, ritagliata alla misura esatta.
+
+Le **evidenziazioni** (cornici dietro QR/orario e calendario, anelli sui pulsanti, riquadri
+sotto le etichette) sono **opzionali e spente per impostazione predefinita**.
 
 ### Installare la skill
 La skill è la cartella [`teams-rooms-backgrounds/`](teams-rooms-backgrounds), che contiene

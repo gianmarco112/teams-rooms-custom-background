@@ -12,8 +12,29 @@
     "glow": "#8CB8FF"
   },
   "pattern": "dots",
-  "devices": ["for_main", "console_16x10", "panel_16x10"],
+  "devices": [
+    "for_main",
+    "console_16x10",
+    "panel_16x10"
+  ],
   "make_4k": true,
-  "label_pills": true,
-  "console_label_lines": [[2, 1, 1], [1, 2, 1]]
+  "background_image": null,
+  "darken_left": 0.65,
+  "highlights": {
+    "frames": false,
+    "buttons": false,
+    "labels": false
+  },
+  "console_label_lines": [
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      1,
+      2,
+      1
+    ]
+  ]
 }

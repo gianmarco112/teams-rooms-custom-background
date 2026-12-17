@@ -11,7 +11,6 @@
     "grey": "#A9B8AC",
     "glow": "#8FE3A8"
   },
-  "pattern": "dots",
   "devices": [
     "for_main",
     "for_extended",
@@ -20,7 +19,6 @@
     "panel_16x10"
   ],
   "make_4k": false,
-  "label_pills": true,
   "console_label_lines": [
     [
       2,
@@ -32,5 +30,10 @@
       2,
       1
     ]
-  ]
+  ],
+  "highlights": {
+    "frames": true,
+    "buttons": true,
+    "labels": true
+  }
 }

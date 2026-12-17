@@ -39,7 +39,13 @@ Console 16:9 — margini 2,5% sx/dx, 4,4% alto/basso:
   Device settings → Background → Use a custom background.
 - Il pannello mostra già il nome della sala: **non** ripeterlo nello sfondo.
 
-## Geometrie dei profili (canvas di riferimento, px)
+## Zone di sistema e geometrie dei profili (canvas di riferimento, px)
+Le zone esatte di ogni profilo sono in `PROFILES[...]["zones"]` dentro
+`scripts/build_backgrounds.py`; `--guides` le disegna (rosso = elementi di sistema,
+giallo = margini, verde = area per logo e testo). Lo script segnala con `ATTENZIONE` logo o
+testo che invadono una zona o i margini, e un contrasto con il testo bianco < 4,5:1 nelle zone
+di info sala e suggerimenti. Le coordinate qui sotto sono quelle delle evidenziazioni opzionali.
+
 | Profilo | Canvas | Fonte | Elementi |
 |---|---|---|---|
 | for_main | 1920×1080 | template QR-16x9 FoR | cornice QR+ora (77,78)-(652,437); calendario (1244,182)-(1836,904); testo da x=97, zona y 482–880 |
@@ -52,6 +58,8 @@ Per un dispositivo nuovo: fotografare la schermata home con lo sfondo attuale, r
 `check_overlay.py photo ... --grid`, misurare sulla griglia e aggiungere un profilo.
 
 ## Lezioni apprese (da non ripetere)
+- Lo scopo principale sono le misure e le zone; cornici, anelli e riquadri sono un extra
+  opzionale (spenti di default) da attivare solo se il cliente li vuole.
 - Anello attorno al pulsante con raggio maggiore del pulsante = "doppio cerchio" visibile.
   Raggio anello = raggio pulsante, alone solo all'esterno.
 - Le etichette dei pulsanti sono allineate in alto: il riquadro sotto deve avere l'altezza

@@ -1,8 +1,14 @@
 name: Release skill
 
+# Builds teams-rooms-backgrounds.zip (skill folder at the top level, as Claude requires)
+# and attaches it to the release. Works both when a release is created from the GitHub UI
+# and when a v* tag is pushed.
 on:
+  release:
+    types: [published]
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,14 +18,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package skill (folder at the top level of the ZIP)
+      - name: Package skill
         run: |
           zip -r teams-rooms-backgrounds.zip teams-rooms-backgrounds -x '*/__pycache__/*'
           unzip -l teams-rooms-backgrounds.zip
-      - name: Publish release
+      - name: Attach to release
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" teams-rooms-backgrounds.zip \
-            --title "Teams Rooms Backgrounds skill $GITHUB_REF_NAME" \
-            --notes "Claude skill. Download teams-rooms-backgrounds.zip and upload it in Claude: Customize → Skills → +. For Claude Code, copy the teams-rooms-backgrounds folder to ~/.claude/skills/."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" teams-rooms-backgrounds.zip --clobber
+          else
+            gh release create "$TAG" teams-rooms-backgrounds.zip \
+              --title "Teams Rooms Backgrounds skill $TAG" \
+              --notes "Claude skill. Download teams-rooms-backgrounds.zip and upload it in Claude: Customize → Skills → +. For Claude Code, copy the teams-rooms-backgrounds folder to ~/.claude/skills/."
+          fi
+      - name: Keep the ZIP as a build artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teams-rooms-backgrounds
+          path: teams-rooms-backgrounds.zip

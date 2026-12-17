@@ -1,0 +1,36 @@
+{
+  "file_prefix": "Contoso-Aula-Formazione",
+  "room_name": "Aula Formazione Nord",
+  "logo": "examples/contoso_logo.png",
+  "logo_make_white": true,
+  "colors": {
+    "dark": "#0E1A12",
+    "mid": "#1F4A2C",
+    "primary": "#2E7D46",
+    "light": "#EEF5EF",
+    "grey": "#A9B8AC",
+    "glow": "#8FE3A8"
+  },
+  "pattern": "dots",
+  "devices": [
+    "for_main",
+    "for_extended",
+    "console_16x10",
+    "console_16x9",
+    "panel_16x10"
+  ],
+  "make_4k": false,
+  "label_pills": true,
+  "console_label_lines": [
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      1,
+      2,
+      1
+    ]
+  ]
+}

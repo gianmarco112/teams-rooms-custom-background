@@ -1,0 +1,19 @@
+{
+  "file_prefix": "Cliente-SalaRiunioni",
+  "room_name": "Sala Riunioni",
+  "logo": "/percorso/logo_cliente_bianco.svg",
+  "logo_make_white": false,
+  "colors": {
+    "dark": "#0B1730",
+    "mid": "#1B3A6B",
+    "primary": "#2F6FD0",
+    "light": "#F2F4F7",
+    "grey": "#B4BCC8",
+    "glow": "#8CB8FF"
+  },
+  "pattern": "dots",
+  "devices": ["for_main", "console_16x10", "panel_16x10"],
+  "make_4k": true,
+  "label_pills": true,
+  "console_label_lines": [[2, 1, 1], [1, 2, 1]]
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+out/
+*.skill
+*.psd
+_logo_render.png

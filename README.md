@@ -1,6 +1,11 @@
-# Teams Rooms custom backgrounds
+# 🖼️ Teams Rooms Custom Backgrounds: a Claude Skill
 
 **[English](#english) · [Italiano](#italiano)**
+
+> **This repository is an [Agent Skill](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) for Claude.**
+> Install it in Claude, give it a logo, a theme and a room name, and Claude designs, generates
+> and checks branded backgrounds for Microsoft Teams Rooms and Teams panels for you.
+> The Python scripts inside the skill also work on their own.
 
 ![Front-of-room example](examples/front-of-room.jpg)
 
@@ -8,12 +13,18 @@
 
 ## English
 
-A Claude skill (plus standalone Python scripts) that generates branded custom backgrounds for
-**Microsoft Teams Rooms on Android** (front-of-room display, extended display, touch console)
-and **Microsoft Teams panels** (the room panel outside the door).
+### What the skill does
+When you ask Claude something like *"Create Teams Rooms backgrounds for this customer"* and
+attach the logo, the skill guides Claude through the whole job:
 
-Give it a customer logo, a colour theme (or the customer's website) and a room name, and it
-produces backgrounds that respect the Teams UI layout:
+1. collects the inputs (logo, colours or website, room name, which devices);
+2. pulls the brand colours from the customer's website;
+3. re-checks Microsoft's current requirements online;
+4. generates the backgrounds with `scripts/build_backgrounds.py`;
+5. verifies alignment against Microsoft's official PSD templates or a photo of the device;
+6. delivers the files with upload instructions.
+
+The backgrounds respect the Teams UI layout:
 
 - dark left side so the white clock, room info and tips stay readable;
 - soft glowing frames behind the QR/time block and the room calendar;
@@ -30,6 +41,40 @@ produces backgrounds that respect the Teams UI layout:
 
 *Examples use the fictional "Contoso" brand.*
 
+### Install the skill
+
+The skill is the [`teams-rooms-backgrounds/`](teams-rooms-backgrounds) folder (it contains
+`SKILL.md`). The rest of the repository (README, examples) is not part of the skill.
+
+**Claude app (claude.ai, desktop, mobile)**: custom skills need a paid plan.
+1. Download `teams-rooms-backgrounds.zip` from the
+   [latest release](https://github.com/gianmarco112/teams-rooms-custom-background/releases/latest),
+   or build it yourself:
+   ```bash
+   git clone https://github.com/gianmarco112/teams-rooms-custom-background.git
+   cd teams-rooms-custom-background
+   zip -r teams-rooms-backgrounds.zip teams-rooms-backgrounds
+   ```
+   The ZIP must contain the `teams-rooms-backgrounds/` folder at its top level.
+2. In Claude go to **Customize → Skills**, click **+**, and upload the ZIP.
+
+**Claude Code**
+```bash
+git clone https://github.com/gianmarco112/teams-rooms-custom-background.git
+cp -r teams-rooms-custom-background/teams-rooms-backgrounds ~/.claude/skills/
+```
+(or into `.claude/skills/` of a project).
+
+**Claude API**: upload the folder through the Skills API (`/v1/skills`) and enable code execution.
+
+### Use it
+Just ask, for example:
+
+- *"Create Teams Rooms backgrounds for Contoso, here's the logo, the website is contoso.com,
+  the room is called 'Aula Formazione Nord'. They have a 4K screen, a 16:10 Yealink console
+  and a door panel."*
+- *"Here's a photo of the console with the new background, the rings are off, fix them."*
+
 ### Device profiles
 
 | Profile | Size | Layout source |
@@ -41,35 +86,19 @@ produces backgrounds that respect the Teams UI layout:
 | `panel_16x10` | 1920×1200 | measured on a Yealink 16:10 room panel |
 
 A 16:9 image on a 16:10 console gets centre-cropped and every highlight ends up in the wrong
-place, so always generate in the device's own aspect ratio. Other devices can be added by
-photographing the home screen and measuring it with `check_overlay.py` (see below).
+place, so the skill always generates in the device's own aspect ratio. New devices can be
+added from a photo of their home screen (the skill explains how).
 
-### Use as a Claude skill
-Download or clone this repository and add the folder as a skill (it contains `SKILL.md`), or
-build a package:
-
-```bash
-git clone https://github.com/gianmarco112/teams-rooms-custom-background.git
-cd teams-rooms-custom-background && zip -r ../teams-rooms-backgrounds.skill . -x '.git/*' 'examples/*'
-```
-
-Then ask Claude something like *"Create Teams Rooms backgrounds for this customer"* and attach
-the logo. The skill fetches brand colours from the website, re-checks Microsoft's current
-requirements, generates the images and verifies them against the official templates or a
-photo of the device.
-
-### Use the scripts directly
+### Use the scripts without Claude
 Requirements: Python 3, `numpy`, `Pillow`, `opencv-python` (checks only), `rsvg-convert`
-for SVG logos, optionally `psd-tools` for template checks. The Inter font is used when
-installed, DejaVu otherwise.
+for SVG logos, optionally `psd-tools` for template checks. Inter font if installed,
+DejaVu otherwise.
 
 ```bash
-python3 scripts/build_backgrounds.py examples/contoso.json --outdir out
+python3 teams-rooms-backgrounds/scripts/build_backgrounds.py examples/contoso.json --outdir out
 ```
 
-Config keys (see `assets/example_config.json`):
-
-| Key | Meaning |
+| Config key | Meaning |
 |---|---|
 | `file_prefix` | output file name prefix |
 | `room_name` | shown large on the main display, spaced on the extended display |
@@ -77,82 +106,73 @@ Config keys (see `assets/example_config.json`):
 | `colors` | `dark`, `mid`, `primary`, `light`, `grey`, `glow` (hex) |
 | `devices` | list of profiles to generate |
 | `make_4k` | also export 3840×2160 for front-of-room displays |
-| `label_pills`, `console_label_lines` | label plates and how many lines each label uses (language dependent) |
+| `label_pills`, `console_label_lines` | label plates and how many lines each label uses (depends on language) |
 
-### Verify the alignment
-
+Alignment checks:
 ```bash
-# against Microsoft's official template (download id 106161, PSD files not included here)
-python3 scripts/check_overlay.py psd "QR-16x9 FoR Template MTRA.psd" out/Contoso-Right-FoR.jpg check.jpg
-
+# against Microsoft's template (download id 106161; PSD files are not included here)
+python3 teams-rooms-backgrounds/scripts/check_overlay.py psd "QR-16x9 FoR Template MTRA.psd" out/Contoso-Right-FoR.jpg check.jpg
 # against a photo of the real device: screen corners clockwise from top-left
-python3 scripts/check_overlay.py photo photo.jpg out/Contoso-Console.jpg "598,60 2145,68 2132,1027 608,1030" check.jpg --grid
+python3 teams-rooms-backgrounds/scripts/check_overlay.py photo photo.jpg out/Contoso-Console.jpg "598,60 2145,68 2132,1027 608,1030" check.jpg --grid
 ```
 
-`scripts/site_colors.js` can be run in a browser console on the customer's website to list
-its brand colour variables and the most used colours.
-
-### Uploading
+### Uploading the backgrounds
 - **Teams Rooms on Android** (Teams Rooms Pro licence): Teams Pro Management Portal → Rooms →
   room → Settings → Theme → custom wallpaper.
 - **Teams panels** (Teams Rooms Pro or Teams Shared Devices licence): Teams admin center →
   Teams devices → Panels → Configuration profiles → Device settings → Background.
 
-Requirements change: check the current Microsoft docs
-([Teams Rooms on Android](https://learn.microsoft.com/microsoftteams/rooms/custom-backgrounds-android),
-[Teams panels](https://learn.microsoft.com/microsoftteams/devices/custom-background-panels)).
+Microsoft's requirements change over time: see
+[Teams Rooms on Android](https://learn.microsoft.com/microsoftteams/rooms/custom-backgrounds-android)
+and [Teams panels](https://learn.microsoft.com/microsoftteams/devices/custom-background-panels).
 
 ---
 
 ## Italiano
 
-Skill per Claude (e script Python utilizzabili anche da soli) che genera sfondi personalizzati
-con il brand del cliente per **Microsoft Teams Rooms on Android** (schermo di sala, secondo
-schermo, console touch) e **Microsoft Teams panels** (pannello fuori porta).
+> **Questo repository è una skill per Claude.** Si installa in Claude e, dandogli logo, tema
+> e nome della sala, Claude progetta, genera e verifica gli sfondi brandizzati per Microsoft
+> Teams Rooms e Teams panels. Gli script Python contenuti nella skill funzionano anche da soli.
 
-Le servono il logo, i colori del tema (o il sito del cliente) e il nome della sala. Produce
-sfondi che rispettano l'interfaccia Teams:
+### Cosa fa la skill
+Chiedendo a Claude, ad esempio, *"Crea gli sfondi Teams Rooms per questo cliente"* e
+allegando il logo, la skill guida Claude in tutto il lavoro:
 
-- lato sinistro scuro, così orologio, informazioni sulla sala e suggerimenti restano leggibili;
-- cornici luminose dietro il blocco QR/orario e il calendario della sala;
-- un anello aderente a ogni pulsante della console e un riquadro morbido sotto ogni etichetta;
-- logo e nome della sala allineati al margine del 5%, fuori dalle zone riservate;
-- peso dei file entro i limiti Microsoft in automatico (< 500 KB per Teams Rooms,
-  100 KB – 2 MB per i pannelli) e versione 4K (3840×2160) opzionale.
+1. raccoglie i dati (logo, colori o sito web, nome della sala, dispositivi);
+2. ricava i colori del brand dal sito del cliente;
+3. ricontrolla online i requisiti Microsoft aggiornati;
+4. genera gli sfondi con `scripts/build_backgrounds.py`;
+5. verifica l'allineamento sui template PSD ufficiali Microsoft o su una foto del dispositivo;
+6. consegna i file con le istruzioni di caricamento.
 
-### Profili dei dispositivi
-Vedi la tabella nella sezione inglese. Un'immagine 16:9 su una console 16:10 viene tagliata al
-centro e le evidenziazioni finiscono fuori posto: generare sempre nel formato del dispositivo.
-Per un modello nuovo basta una foto della schermata home, da raddrizzare e misurare con
-`check_overlay.py`.
+Gli sfondi hanno il lato sinistro scuro per i testi bianchi, cornici luminose dietro QR/orario
+e calendario, un anello su ogni pulsante della console con un riquadro sotto l'etichetta, logo
+e nome sala allineati al margine del 5%, peso entro i limiti Microsoft e versione 4K opzionale.
 
-### Uso come skill di Claude
-Scaricare o clonare il repository e aggiungere la cartella come skill (contiene `SKILL.md`),
-oppure creare il pacchetto con il comando `zip` indicato sopra. Poi chiedere a Claude, ad
-esempio, *"Crea gli sfondi Teams Rooms per questo cliente"* allegando il logo. La skill ricava
-i colori dal sito, ricontrolla i requisiti Microsoft aggiornati, genera le immagini e le
-verifica sui template ufficiali o su una foto del dispositivo.
+### Installare la skill
+La skill è la cartella [`teams-rooms-backgrounds/`](teams-rooms-backgrounds), che contiene
+`SKILL.md`. Il resto del repository (README, esempi) non fa parte della skill.
 
-### Uso diretto degli script
+- **App Claude (claude.ai, desktop, mobile)**: le skill personalizzate richiedono un piano a
+  pagamento. Scaricare `teams-rooms-backgrounds.zip` dall'[ultima release](https://github.com/gianmarco112/teams-rooms-custom-background/releases/latest)
+  (o crearlo con il comando `zip` qui sopra: lo zip deve contenere la cartella
+  `teams-rooms-backgrounds/` al primo livello), poi in Claude **Personalizza → Skill → +** e
+  caricare lo zip.
+- **Claude Code**: copiare la cartella `teams-rooms-backgrounds` in `~/.claude/skills/`
+  (o in `.claude/skills/` di un progetto).
+- **API Claude**: caricare la cartella tramite la Skills API (`/v1/skills`) con l'esecuzione
+  del codice attiva.
 
-```bash
-python3 scripts/build_backgrounds.py examples/contoso.json --outdir out
-```
+### Usarla
+Basta chiedere, ad esempio: *"Crea gli sfondi Teams Rooms per Contoso, ecco il logo, il sito è
+contoso.com, la sala si chiama 'Aula Formazione Nord'. Hanno uno schermo 4K, una console
+Yealink 16:10 e un pannello fuori porta."* Dopo il caricamento si può mandare una foto del
+dispositivo e chiedere di correggere le posizioni.
 
-Le chiavi del file di configurazione sono descritte nella tabella della sezione inglese e in
-`assets/example_config.json`. Per la verifica usare `scripts/check_overlay.py` (modalità `psd`
-con i template Microsoft, id download 106161, non inclusi; modalità `photo` con una foto del
-dispositivo).
-
-### Caricamento
-- **Teams Rooms on Android** (licenza Teams Rooms Pro): Teams Pro Management Portal → Rooms →
-  sala → Settings → Theme → custom wallpaper.
-- **Teams panels** (licenza Teams Rooms Pro o Teams Shared Devices): Teams admin center →
-  Teams devices → Panels → Configuration profiles → Device settings → Background.
-
-I requisiti possono cambiare: controllare sempre la documentazione Microsoft aggiornata.
+Profili dei dispositivi, uso degli script senza Claude, verifiche e percorsi di caricamento
+sono descritti nella sezione inglese.
 
 ---
 
-Not affiliated with or endorsed by Microsoft. Microsoft Teams is a trademark of Microsoft
-Corporation. Licensed under the [MIT License](LICENSE).
+Not affiliated with or endorsed by Microsoft or Anthropic. Microsoft Teams is a trademark of
+Microsoft Corporation; Claude is a trademark of Anthropic. Licensed under the [MIT License](LICENSE).

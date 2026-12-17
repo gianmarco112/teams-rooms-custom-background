@@ -1,6 +1,6 @@
 ---
 name: teams-rooms-backgrounds
-description: Crea sfondi personalizzati per Microsoft Teams Rooms on Android (schermo di sala, console touch) e Teams panels (pannello fuori porta) con colori, logo e nome sala del cliente, allineati alle zone dell'interfaccia e verificati su template Microsoft e foto.
+description: Crea sfondi brandizzati per Microsoft Teams Rooms (schermo di sala, console touch) e Teams panels da logo, colori e nome sala, allineati all'interfaccia e verificati.
 ---
 
 # Sfondi Teams Rooms e Teams panels per un cliente

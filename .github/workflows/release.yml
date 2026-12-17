@@ -1,0 +1,25 @@
+name: Release skill
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package skill (folder at the top level of the ZIP)
+        run: |
+          zip -r teams-rooms-backgrounds.zip teams-rooms-backgrounds -x '*/__pycache__/*'
+          unzip -l teams-rooms-backgrounds.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" teams-rooms-backgrounds.zip \
+            --title "Teams Rooms Backgrounds skill $GITHUB_REF_NAME" \
+            --notes "Claude skill. Download teams-rooms-backgrounds.zip and upload it in Claude: Customize → Skills → +. For Claude Code, copy the teams-rooms-backgrounds folder to ~/.claude/skills/."
